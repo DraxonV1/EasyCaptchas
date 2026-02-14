@@ -1,0 +1,27 @@
+[build-system]
+requires = ["setuptools>=61.0"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "easycaptchas"
+version = "1.0"
+authors = [
+  { name="DraxonV1" },
+]
+description = "Advanced captcha solver wrapper for Onyx, Void, and TeamAI solvers."
+readme = "README.md"
+requires-python = ">=3.7"
+classifiers = [
+    "Programming Language :: Python :: 3",
+    "License :: OSI Approved :: MIT License",
+    "Operating System :: OS Independent",
+]
+dependencies = [
+    "httpx",
+    "toml",
+    "pyyaml"
+]
+
+[project.urls]
+"Homepage" = "https://github.com/DraxonV1/easycaptchas"
+"Bug Tracker" = "https://github.com/DraxonV1/easycaptchas/issues"
