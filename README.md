@@ -10,7 +10,7 @@
 [![GitHub Last Commit](https://img.shields.io/github/last-commit/DraxonV1/easycaptchas?style=for-the-badge)](https://github.com/DraxonV1/easycaptchas/commits)
 [![Code Style: Black](https://img.shields.io/badge/code%20style-black-000000.svg?style=for-the-badge)](https://github.com/psf/black)
 
-`easycaptchas` is a high-performance, resilient Python wrapper for multiple captcha solving services. It provides a unified interface for **Onyx**, **Void**, and **TeamAI**, featuring automatic fallback mechanisms, consistent return payloads, and deep integration capabilities for enterprise-grade automation.
+`easycaptchas` is a high-performance, resilient Python wrapper for multiple captcha solving services. It provides a unified interface for **Onyx**, **Void**, **TeamAI**, and **DeathByCaptcha**, featuring automatic fallback mechanisms, consistent return payloads, and deep integration capabilities for enterprise-grade automation.
 
 ---
 
@@ -28,6 +28,7 @@
     - [Onyx Solver](#onyx-solver)
     - [Void Solver](#void-solver)
     - [TeamAI Solver](#teamai-solver)
+    - [DBC Solver](#dbc-solver)
 8. [Advanced Configuration](#advanced-configuration)
     - [Custom Priority & Fallback](#custom-priority--fallback)
     - [API Key Discovery Logic](#api-key-discovery-logic)
@@ -91,14 +92,17 @@ graph TD
     C -->|1st| D[OnyxSolver]
     C -->|2nd| E[VoidSolver]
     C -->|3rd| F[TeamAISolver]
-    D -- Success --> G[Unified Response]
+    C -->|4th| G[DBCSolver]
+    D -- Success --> H[Unified Response]
     D -- Failure --> E
-    E -- Success --> G
+    E -- Success --> H
     E -- Failure --> F
-    F -- Success --> G
-    F -- Failure --> H[Normalized Error]
-    G --> A
+    F -- Success --> H
+    F -- Failure --> G
+    G -- Success --> H
+    G -- Failure --> I[Normalized Error]
     H --> A
+    I --> A
 ```
 
 ---
@@ -135,6 +139,7 @@ The fastest way to get started is to define your keys in a `.env` file:
 ```env
 ONYX_API_KEY=your_onyx_key
 VOID_API_KEY=your_void_key
+DBC_API_KEY=your_dbc_key
 ```
 
 Then, run this minimal example:
@@ -175,6 +180,7 @@ The main entry point for the library.
     - `onyx_key`: Explicit API key for Onyx.
     - `void_key`: Explicit API key for Void.
     - `teamai_key`: Explicit API key for TeamAI.
+    - `dbc_key`: Explicit API key for DeathByCaptcha.
     - `onyx_devid`: Optional developer ID for Onyx.
 
 ### The solve() Method
@@ -211,29 +217,36 @@ Executes the solve logic across the provider chain.
 - **Key Format:** Custom API Key.
 - **Endpoint:** `solve_basic`.
 
+### DBC Solver
+- **Website:** [deathbycaptcha.com](https://deathbycaptcha.com/)
+- **Strengths:** Good balance speed vs accuracy, and cheapest.
+- **Key Format:** `Authtoken` (long alphanumeric string).
+- **Endpoint:** https://api.dbcapi.me/api/
+
 ---
 
 ## Advanced Configuration
 
 ### Custom Priority & Fallback
 
-You can override the default order (Onyx -> Void -> TeamAI) by specifying the `default` key:
+You can override the default order (Onyx -> Void -> TeamAI -> DBC) by specifying the `default` key:
 
 ```python
 solver = CaptchaSolver({
     "default": "void",
     "void_key": "...",
-    "onyx_key": "..."
+    "onyx_key": "...",
+    "dbc_key": "..."
 })
 ```
 
-This will try Void first, then Onyx if Void fails.
+This will try Void first, then Onyx if Void fails...
 
 ### API Key Discovery Logic
 
 The library uses a tiered discovery system:
 1. **Explicit Config:** Passed to `CaptchaSolver({...})`.
-2. **Environment Variables:** `ONYX_API_KEY`, `VOID_API_KEY`, `TEAMAI_API_KEY`.
+2. **Environment Variables:** `ONYX_API_KEY`, `VOID_API_KEY`, `TEAMAI_API_KEY`, `DBC_API_KEY`.
 3. **Local .env File:** Parsed for the same variables.
 4. **Config Files:** Searches for `config.json`, `config.toml`, `config.yaml` in the current directory.
 

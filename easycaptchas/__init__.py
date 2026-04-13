@@ -1,6 +1,7 @@
 from .onyxsolver import OnyxSolver
 from .voidsolver import VoidSolver
 from .teamaisolver import TeamAISolver
+from .dbcsolver import DBCSolver
 from .utils import print_banner, eg, get_api_key, error_payload, color_warn, color_ok
 from .tester import testsolvers
 
@@ -11,7 +12,7 @@ class CaptchaSolver:
     def __init__(self, config=None):
         self.solvers = []
 
-        priority = ["onyx", "void", "teamai"]
+        priority = ["onyx", "void", "teamai", "dbc"]
         default_solver = (config or {}).get("default", "onyx").lower()
         order = [default_solver] + [name for name in priority if name != default_solver]
 
@@ -24,6 +25,7 @@ class CaptchaSolver:
                     self.solvers.append(("Onyx", OnyxSolver(key, devid=devid)))
                 elif name == "void": self.solvers.append(("Void", VoidSolver(key)))
                 elif name == "teamai": self.solvers.append(("TeamAI", TeamAISolver(key)))
+                elif name == "dbc": self.solvers.append(("DeathByCaptcha", DBCSolver(key)))
 
     def solve(self, sitekey, siteurl, captcha_details, proxy=None):
         if not sitekey:
@@ -63,5 +65,6 @@ def help():
     print(eg.color("1. Onyx: https://onyxsolver.com", "#FFFFFF"))
     print(eg.color("2. Void: https://voidsolver.tech", "#FFFFFF"))
     print(eg.color("3. TeamAI: discord.com/recaptcha", "#FFFFFF"))
+    print(eg.color("4. DeathByCaptcha: https://deathbycaptcha.com/api", "#FFFFFF"))
     print(color_warn("\nUse easycaptchas.testsolvers() to check configuration."))
     print(color_warn("Solve signature: solve(sitekey, siteurl, captcha_details, proxy=None)"))
